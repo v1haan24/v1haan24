@@ -66,9 +66,10 @@ PLAYER = [
 ]
 BIO    = ["I BUILD THINGS THAT CATCH MY", "CURIOSITY AND SOLVE PROBLEMS."]   # lines <=32 chars
 # label <=7 chars, value <=26 chars. Special labels: "@LOAD" = animated loading icon, "@BAL" = balance-scales icon
+SHOW_DAWN = False  # True to restore DAWN in the profile/workbench
 KV     = [("LEARNING",  "AI/ML, SYSTEMS"),
           ("EXPLORING", "CYBERSEC, NETWORKS, COMMS"),
-          ("BUILDING",  "MEMORADB + DAWN"),
+          ("BUILDING",  "MEMORADB + DAWN" if SHOW_DAWN else "MEMORADB"),
           ("VIBE",      "LEARN DEEP, STAY PLAYFUL"),
           ("SIDE QUEST","DSA/CP, EXPLORE THE WORLD")]
 AVATAR_CAPTION = "VJ"                     # initials under avatar on profile screen
@@ -112,7 +113,8 @@ PROJECTS = [
   "A networking project currently in development. Keeping the details under wraps until it is ready.",
   "A NETWORKING PROJECT CURRENTLY IN DEVELOPMENT. KEEPING THE DETAILS UNDER WRAPS UNTIL IT IS READY.")
 ]
-EMPTY_SLOTS = 2      # empty "insert cartridge" placeholders after the projects (grid is 3 columns wide)
+SHOW_UNRELEASED_PROJECTS = False  # True to show projects without a repository
+EMPTY_SLOTS = 0      # empty "insert cartridge" placeholders after the projects (grid is 3 columns wide)
 PROJECTS_NOTE = ""   # cartridge labels are self-explanatory; no extra footer
 
 # ---------------------------------------------------------------- 6. TECH STACK (category, items)
@@ -172,7 +174,7 @@ PROFILE_ROWS = [("🎓", "VJTI · Year 2", "Information Technology; Cybersecurit
                 ("🧭", "Side quests", "DSA, competitive programming and exploring the world.")]
 # right column: Currently (bold name, description) and Ask me about
 CURRENTLY = [("MemoraDB", "A temporal + semantic DBMS from scratch in C++, with time-travel queries and semantic search."),
-             ("DAWN", "A networking project in progress. More details when it is ready.")]
+             ] + ([("DAWN", "A networking project in progress. More details when it is ready.")] if SHOW_DAWN else [])
 ASK_ABOUT = ["Systems", "Low-level", "AI / ML", "Networking", "DSA / CP", "Travel"]
 
 PROJECT_EMOJI = dict(db="🗄️", chip="🧠", dawn="🌅", graph="📈", net="🌐", maze="🧭", cal="📅")

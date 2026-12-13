@@ -22,6 +22,7 @@ if days: W("activity.svg",activity_shell(days))
 if mode=="activity": sys.exit()
 
 # ---------------------------------------------------------------- svgs
+VISIBLE_PROJECTS = [p for p in PROJECTS if p[6] or SHOW_UNRELEASED_PROJECTS]
 W("console.svg",console())
 mr=maxrows_of(PROJECTS)
 for p in PROJECTS: W(f"cart-{p[0]}.svg",cart(p[1],p[2],p[3],p[4],p[5],p[7],p[8],p[9],mr,locked=(p[6]==""),blurb=p[11]))
@@ -97,7 +98,7 @@ def prompt(key):
     return f'<h3>{E(p)}</h3>\n\n' if p else ''
 def chips(items): return ' '.join(f'<code>{E(nice(i))}</code>' for i in items if i!="???")
 cur_cards="".join(
-    f'<td valign="top" width="50%">\n<h3>{E(a)}</h3>\n<p>{E(b)}</p>\n</td>\n'
+    f'<td valign="top" width="{100//max(1,len(CURRENTLY))}%">\n<h3>{E(a)}</h3>\n<p>{E(b)}</p>\n</td>\n'
     for a,b in CURRENTLY
 )
 ask=" &nbsp; ".join(f'<code>{E(x)}</code>' for x in ASK_ABOUT)
@@ -165,9 +166,8 @@ def pcard(p):
             f'<p>{E(p[10])}</p>\n<p>{tech_badges(p[9])}</p>\n<p>{repo}</p>\n</td>\n')
 
 t_projects=(prompt("projects")+
-            '<p>Three completed builds and DAWN on the way — from storage engines to machine health and student tools.</p>\n'
-            +'<table width="100%">\n<tr>\n'+''.join(pcard(p) for p in PROJECTS[:2])+'</tr>\n<tr>\n'
-            +''.join(pcard(p) for p in PROJECTS[2:])+'</tr>\n</table>')
+            '<p>From storage engines to machine health and student tools.</p>\n'
+            +'<table width="100%">\n'+''.join('<tr>\n'+''.join(pcard(p) for p in VISIBLE_PROJECTS[k:k+2])+'</tr>\n' for k in range(0,len(VISIBLE_PROJECTS),2))+'</table>')
 
 srows="".join(
     f'<tr><td valign="top" width="26%"><b>{E(nice(n_))}</b></td><td>{tech_badges(it)}</td></tr>\n'
@@ -236,8 +236,7 @@ empty_cell=(
     f'<p>Project details will appear here when this slot is filled.</p></details>'
     f'<p><em>Reserved for a future project</em></p></td>\n'
 )
-slots=[cell(p) for p in PROJECTS]+[empty_cell]*EMPTY_SLOTS
-while len(slots)%3: slots.append('    <td width="33%"></td>\n')
+slots=[cell(p) for p in VISIBLE_PROJECTS]+[empty_cell]*EMPTY_SLOTS
 cells=''.join(f'  <tr>\n{"".join(slots[k:k+3])}  </tr>\n' for k in range(0,len(slots),3))
 btns=' &nbsp; '.join(f'<a href="{u}"><img src="{AP}/btn-{l.lower()}.svg" height="{W_["button"]}" alt="{nice(l)}"></a>' for l,u,_ in live)
 cap=(f'<sub><b>{nice(P.get("NAME",""))}</b> &nbsp;·&nbsp; {nice(P.get("GUILD",""))}, {P.get("LVL","").lower()} &nbsp;·&nbsp; {nice_list(K.get("LEARNING",""))}</sub>\n\n' if CAP_LINE else '')
@@ -246,7 +245,7 @@ md='<div align="center">\n\n'
 md+=block("profile","About me: Vihaan Jain, VJTI IT student and cybersecurity minor",t_profile)
 md+=f'<img src="{AP}/console.svg" width="{W_["console"]}" alt="{alt_console}">\n\n{cap}<br>\n\n'
 if "projects" in SEC:
-    md+=block("projects","Project collection: MemoraDB, Predictive Maintenance System, Attendance Tracker and DAWN",t_projects)
+    md+=block("projects","Project collection: "+", ".join(p[1] for p in VISIBLE_PROJECTS),t_projects)
     md+=f'<table>\n{cells}</table>\n\n'+(f'<sub>{PROJECTS_NOTE}</sub>\n\n' if PROJECTS_NOTE else '')+'<br>\n\n'
 if "stack" in SEC:
     md+=block("stack","Equipment loadout: languages, ML, systems and toolkit",t_stack)+f'<img src="{AP}/stack.svg" width="{W_["stack"]}" alt="{alt_stack}">\n\n<br>\n\n'
