@@ -2,13 +2,16 @@
    python3 build.py preview    -> also writes assets/_prev0..2.svg (static frames of the console screens)
 Run from the repo root (or anywhere). Output: README.md in root, assets in github-readme/assets.
 Needs:  pip install pillow      (only used to turn your pfp into the green dot-matrix avatar)"""
-import sys, os, json, urllib.request, xml.etree.ElementTree as ET
+import sys, os, json, hashlib, re, urllib.request, xml.etree.ElementTree as ET
 from core import *
 # layout: README.md lives in the repo ROOT; everything else lives in this folder (github-readme/)
 HERE=ROOT; REPO=os.path.dirname(HERE); AP=os.path.relpath(os.path.join(HERE,"assets"),REPO).replace(os.sep,"/")
 os.makedirs(os.path.join(HERE,"assets"),exist_ok=True); os.makedirs(os.path.join(HERE,"data"),exist_ok=True)
 ACT=os.path.join(HERE,"data","activity.json")
-W=lambda f,s: open(os.path.join(HERE,"assets",f),"w",encoding="utf-8").write(s)
+VER={}
+def W(f,s):
+    open(os.path.join(HERE,"assets",f),"w",encoding="utf-8").write(s)
+    VER[f]=hashlib.sha1(s.encode("utf-8")).hexdigest()[:10]
 mode=sys.argv[1] if len(sys.argv)>1 else "all"
 
 # ---------------------------------------------------------------- activity (cached so a failed fetch never breaks the build)
@@ -260,5 +263,7 @@ if "contact" in SEC:
     md+='<div align="center">\n<table width="100%">\n<tr>'+' '.join(cartridge_cells)+'</tr>\n</table>\n</div>\n\n<br>\n\n'
 
 md+='</div>\n'
+# Version every generated asset URL so a rebuild never shows a cached older SVG next to fresh text.
+md=re.sub(r'src="'+re.escape(AP)+r'/([^"/?]+\.svg)(?:\?[^"]*)?"',lambda m:f'src="{AP}/{m.group(1)}?v={VER.get(m.group(1),"")}"',md)
 open(os.path.join(REPO,"README.md"),"w",encoding="utf-8").write(md)
 print("built OK")

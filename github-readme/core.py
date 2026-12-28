@@ -473,12 +473,15 @@ def stack(cats,w=960):
 # ---- activity / hi-score
 def fetch_activity(user):
     h=urllib.request.urlopen(urllib.request.Request(f"https://github.com/users/{user}/contributions",headers={'User-Agent':'Mozilla/5.0'}),timeout=25).read().decode('utf-8','ignore')
-    cells=re.findall(r'data-date="([\d-]+)"[^>]*data-level="(\d)"',h)
-    tips=re.findall(r'<tool-tip[^>]*>([^<]+)</tool-tip>',h)
-    if not cells or len(cells)!=len(tips): raise RuntimeError("parse failed")
     out=[]
-    for (dt,lv),tp in zip(cells,tips):
-        m=re.match(r'(\d+) contribution',tp); out.append([dt,int(m.group(1)) if m else 0,int(lv)])
+    for m in re.finditer(r'<td\b[^>]*>',h):
+        tag=m.group(0)
+        dt=re.search(r'data-date="(\d{4}-\d{2}-\d{2})"',tag); lv=re.search(r'data-level="(\d)"',tag); cid=re.search(r'id="([^"]+)"',tag)
+        if not (dt and lv and cid): continue
+        tip=re.search(r'<tool-tip[^>]*\bfor="'+re.escape(cid.group(1))+r'"[^>]*>([^<]+)</tool-tip>',h[m.end():m.end()+2000])
+        cnt=re.match(r'([\d,]+) contribution',tip.group(1)) if tip else None
+        out.append([dt.group(1),int(cnt.group(1).replace(',','')) if cnt else 0,int(lv.group(1))])
+    if not out: raise RuntimeError("parse failed")
     return sorted(out)
 def activity(days,w=960):
     first=datetime.date.fromisoformat(days[0][0]); off=(first.weekday()+1)%7
