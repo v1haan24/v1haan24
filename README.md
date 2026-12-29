@@ -115,14 +115,14 @@
 
 <h2>THE PLAYER RECORD</h2><p>Progress, one commit at a time.</p>
 <table>
-<tr align="center"><td><h3>331</h3><sub>contributions · last year</sub></td><td><h3>79</h3><sub>active days</sub></td><td><h3>18</h3><sub>best day</sub></td><td><h3>3</h3><sub>current streak</sub></td><td><h3>10</h3><sub>longest streak</sub></td></tr>
+<tr align="center"><td><h3>327</h3><sub>contributions · last year</sub></td><td><h3>79</h3><sub>active days</sub></td><td><h3>18</h3><sub>best day</sub></td><td><h3>4</h3><sub>current streak</sub></td><td><h3>10</h3><sub>longest streak</sub></td></tr>
 </table>
 
 <p><i>Every square is a small step forward. Keep showing up.</i></p>
 
 </details>
 
-<img src="github-readme/assets/activity.svg?v=d40e60c654" width="78%" alt="GitHub contribution heatmap for the last year">
+<img src="github-readme/assets/activity.svg?v=ea9626a9e2" width="78%" alt="GitHub contribution heatmap for the last year">
 
 <br>
 
